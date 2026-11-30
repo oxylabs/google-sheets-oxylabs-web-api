@@ -18,8 +18,9 @@ request is billed to that account.
 
 ## Get started
 
-1. Open the template and choose **File > Make a copy**. The copy, and its script, belong to you.
-   (The public template link is coming soon. Until then, see [Set it up yourself](#set-it-up-yourself).)
+1. **[Make a copy of the template](https://docs.google.com/spreadsheets/d/1625CCtZjRMLLROr8qvfQQ-U18NEQa1SO2hqgzr3eUeo/copy)**.
+   The copy, and its script, belong to you. (The Oxylabs menu only appears in your copy, not in
+   the view-only template.)
 2. In your copy, open **Oxylabs > Set API key**. Get a key in the
    [Oxylabs dashboard](https://dashboard.oxylabs.io).
 3. Google asks you to allow the script to run (see below). Then paste the key, **Save**, and
