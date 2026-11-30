@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css" />
+    <style>
+      body { padding: 12px; }
+      input[type='password'] { width: 100%; box-sizing: border-box; margin: 6px 0 10px; }
+      .muted { color: #5f6368; font-size: 12px; line-height: 1.4; }
+      #status { margin: 10px 0; min-height: 18px; }
+      .buttons button { margin: 0 4px 6px 0; }
+    </style>
+  </head>
+  <body>
+    <p id="state" class="muted">Checking for a saved key…</p>
+
+    <label for="key"><b>Oxylabs Web API key</b></label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" />
+
+    <div class="buttons">
+      <button class="action" id="save">Save key</button>
+      <button id="test">Test</button>
+      <button id="remove">Remove</button>
+    </div>
+    <div id="status" class="muted"></div>
+
+    <p class="muted">
+      Get a key in the <a href="https://dashboard.oxylabs.io" target="_blank">Oxylabs dashboard</a>.
+      It is stored in your own Apps Script user properties, not in the sheet, and only sent to
+      webapi.oxylabs.io. <b>Test</b> runs one small search on your account.
+    </p>
+    <p class="muted">
+      Anyone you share this spreadsheet with <b>as an editor</b> can make the formulas run, and
+      they run with the key of the spreadsheet's owner. Share as a viewer, or freeze results
+      (Oxylabs &gt; Freeze selected results as values) before sharing.
+    </p>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      function show(state) {
+        $('state').textContent = state.hasKey
+          ? 'A key is saved. Enter a new one to replace it.'
+          : 'No key saved yet.';
+      }
+      function status(text) { $('status').textContent = text; }
+      function busy(on) { ['save', 'test', 'remove'].forEach((id) => ($(id).disabled = on)); }
+      function run(fn, arg, done) {
+        busy(true);
+        google.script.run
+          .withSuccessHandler((r) => { busy(false); done(r); })
+          .withFailureHandler((e) => { busy(false); status(e.message); })[fn](arg);
+      }
+      $('save').onclick = () => {
+        const key = $('key').value;
+        $('key').value = '';
+        run('oxySaveKey', key, (state) => { show(state); status('Saved.'); });
+      };
+      $('test').onclick = () => { status('Testing…'); run('oxyTestKey', undefined, status); };
+      $('remove').onclick = () => run('oxyRemoveKey', undefined, (state) => { show(state); status('Removed.'); });
+      run('oxyKeyState', undefined, show);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "google-sheets-oxylabs-web-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oxylabs Web API formulas and menu actions for Google Sheets (Apps Script)",
+  "license": "MIT",
+  "author": "Oxylabs",
+  "scripts": {
+    "check": "node scripts/check.js",
+    "test": "node --test test/*.test.js",
+    "live": "node scripts/live-test.js",
+    "push": "clasp push"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
