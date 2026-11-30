@@ -19,26 +19,47 @@ request is billed to that account.
 ## Get started
 
 1. Open the template and choose **File > Make a copy**. The copy, and its script, belong to you.
+   (The public template link is coming soon. Until then, see [Set it up yourself](#set-it-up-yourself).)
 2. In your copy, open **Oxylabs > Set API key**. Get a key in the
    [Oxylabs dashboard](https://dashboard.oxylabs.io).
 3. Google asks you to allow the script to run (see below). Then paste the key, **Save**, and
    **Test**.
 4. Try the formulas on the example tabs.
 
+### Set it up yourself
+
+1. Create a spreadsheet, then open **Extensions > Apps Script**.
+2. For each `.js` file in [`src/`](src), add a script file with the same name (the `+` next to
+   **Files**, then **Script**) and paste the file's contents. Add `Sidebar.html` as an
+   **HTML** file.
+3. In **Project Settings**, tick **Show "appsscript.json" manifest file in editor**, then replace
+   that file's contents with [`src/appsscript.json`](src/appsscript.json).
+4. Save, reload the spreadsheet, and continue with step 2 above. To get the example tabs, run
+   `setUpTemplateTabs` from the Apps Script editor.
+
 ### The Google permission screens
 
-The script is a copy you own, not an app reviewed by Google, so the first time it runs Google
-shows **"Google hasn't verified this app"**. Choose **Advanced**, then **Go to … (unsafe)**,
-and allow the three permissions it asks for:
+The first time the script runs, Google asks you to allow it:
+
+1. **"Authorization required"**: choose **Review permissions** and pick your account.
+2. **"Google hasn't verified this app"**: the script is your own copy, not an app reviewed by
+   Google, so Google shows this warning. Choose **Advanced**, then **Go to … (unsafe)**. (In a
+   Google Workspace organization, people in the same organization as the copy's owner don't
+   see this step.)
+3. **"… wants access to your Google Account"**: every permission starts **unticked**. Tick
+   **Select all** (or each box), then **Continue**. With a box left unticked, the script can't
+   work.
 
 | Permission | Why |
 |---|---|
-| See, edit, create and delete only the spreadsheet it is installed in | Write results into this spreadsheet. No access to your other files. |
-| Display and run third-party web content in prompts and sidebars | The API key sidebar. |
+| View and manage spreadsheets that this application has been installed in | Write results into this spreadsheet. No access to your other files. |
 | Connect to an external service | Send requests to `webapi.oxylabs.io`, the only address the script is allowed to call. |
+| Display and run third-party web content in prompts and sidebars inside Google applications | The API key sidebar. |
 
-Users of a Google Workspace account whose admin turned off Apps Script, or limits which
-external services scripts may call, need their admin to allow it.
+If your Google Workspace admin turned off Apps Script, or limits which external services
+scripts may call, ask them to allow it.
+
+Formulas that ran before you saved a key show `#ERROR!`; saving the key runs them again.
 
 ## Formulas
 
@@ -69,12 +90,13 @@ Pages that need longer than about 25 seconds, or need JavaScript, go through
 Formulas must finish within 30 seconds, so the slow work is in the **Oxylabs** menu, where it
 can take up to a few minutes and writes plain values.
 
-- **Check Google ranks for selected rows.** Select rows of keyword, domain and (optional)
-  two-letter country, without the header. The 3 columns to the right get the position on
+- **Check Google ranks for selected rows.** Select the rows to check (any cell in each row's
+  keyword column will do). From there, the columns are keyword, domain and an optional
+  two-letter country; the next 3 columns get the position on
   Google's first page (or "Not on page 1"), the ranking URL and the time of the check. Each
   keyword is one Google search, and takes about a minute; many run at once. Subdomains count as
   the domain (`shop.example.com` counts for `example.com`).
-- **Fetch pages for selected URLs.** Select a column of URLs. The cell to the right of each gets
+- **Fetch pages for selected URLs.** Select cells with URLs. The cell to the right of each gets
   the page text. Optionally from a country, and with the page's JavaScript run first.
 - **Refresh selected formulas.** Runs the selected formulas again with fresh results.
 - **Freeze selected results as values.** Replaces formulas with their results, so they never
@@ -85,8 +107,10 @@ rows to collect them. They are not requested (or billed) a second time.
 
 ## Credits, caching and sharing
 
-- Each formula result is cached for 6 hours, so Sheets recalculating (or the same formula in
-  several cells) does not request it again. **Refresh selected formulas** skips the cache.
+- Sheets runs a formula again when its arguments change and whenever the script itself is
+  updated. Reopening the spreadsheet does not run it again.
+- Each formula result is cached for 6 hours, so those repeat runs, or the same formula in
+  several cells, don't request it again. **Refresh selected formulas** skips the cache.
 - To stop formulas from ever running again, **Freeze** them.
 - The script runs with the key of the **spreadsheet's owner**. Anyone you share the
   spreadsheet with **as an editor** can make it spend that key's credits. Share as a viewer,

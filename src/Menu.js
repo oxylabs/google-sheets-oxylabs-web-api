@@ -37,7 +37,39 @@ function oxySaveKey(key) {
   const value = String(key || '').trim();
   if (!value || /\s/.test(value)) throw new Error('That does not look like an API key.');
   PropertiesService.getUserProperties().setProperty(OXY_KEY_PROPERTY, value);
+  oxyRerunFailedFormulas_();
   return oxyKeyState();
+}
+
+/**
+ * Formulas only recalculate when an argument changes, so ones that failed before a key was
+ * saved (in a fresh copy of the template, say) would keep their error. Re-enter those.
+ */
+function oxyRerunFailedFormulas_() {
+  const cells = [];
+  SpreadsheetApp.getActive()
+    .getSheets()
+    .forEach((sheet) => {
+      const range = sheet.getDataRange();
+      const formulas = range.getFormulas();
+      const shown = range.getDisplayValues();
+      formulas.forEach((row, r) =>
+        row.forEach((formula, c) => {
+          if (/OXY_/i.test(formula) && /^#/.test(shown[r][c])) {
+            cells.push({ cell: range.getCell(r + 1, c + 1), formula });
+          }
+        }),
+      );
+    });
+  oxyReenter_(cells);
+}
+
+/** Clears and re-enters formulas, which makes Sheets run them again. */
+function oxyReenter_(cells) {
+  if (!cells.length) return;
+  cells.forEach(({ cell }) => cell.setValue(''));
+  SpreadsheetApp.flush();
+  cells.forEach(({ cell, formula }) => cell.setFormula(formula));
 }
 
 function oxyRemoveKey() {
@@ -60,32 +92,27 @@ function oxyTestKey() {
 
 function oxyMenuRanks() {
   oxyAction_('Check Google ranks', (ui) => {
-    const range = SpreadsheetApp.getActiveRange();
-    const cols = range.getNumColumns();
-    if (cols < 2 || cols > 3) {
-      ui.alert(
-        'Check Google ranks',
-        'Select the rows to check, without the header row: keyword, domain and (optionally) a ' +
-          'two-letter country, in 2 or 3 columns. Position, ranking URL and time go into the ' +
-          '3 columns to the right.',
-        ui.ButtonSet.OK,
-      );
-      return;
-    }
+    const range = oxySelectedRows_(3);
     const rows = range.getDisplayValues().map((v) => {
       const keyword = v[0].trim();
+      if (!keyword || /^domain$/i.test(v[1].trim())) return { skip: true }; // empty or header
       const domain = oxyDomain_(v[1]);
-      if (!keyword) return { skip: true };
       if (!domain) return { error: `"${v[1]}" is not a domain.` };
       try {
-        return { keyword, domain, country: oxyCountry_(cols === 3 ? v[2] : '') };
+        return { keyword, domain, country: oxyCountry_(v[2]) };
       } catch (e) {
         return { error: e.message };
       }
     });
     const work = rows.filter((r) => r.keyword);
     if (!work.length) {
-      ui.alert('Check Google ranks', 'No keyword and domain pairs in the selection.', ui.ButtonSet.OK);
+      ui.alert(
+        'Check Google ranks',
+        'Select the rows to check. From the first selected column: keyword, domain and ' +
+          '(optionally) a two-letter country. Position, ranking URL and time go into the next ' +
+          '3 columns.',
+        ui.ButtonSet.OK,
+      );
       return;
     }
     const answer = ui.alert(
@@ -120,27 +147,32 @@ function oxyMenuRanks() {
         return [`Error: ${e.message}`, '', now];
       }
     });
-    range.offset(0, cols, rows.length, 3).setValues(output);
+    range.offset(0, 3).setValues(output);
     SpreadsheetApp.getActive().toast(
       pending ? `${pending} still running. Run the action again to collect them.` : 'Done.',
     );
   });
 }
 
+/**
+ * The selected rows, `width` columns wide from the first selected column, and no further
+ * down than the sheet's data, so selecting a whole column works.
+ */
+function oxySelectedRows_(width) {
+  const selection = SpreadsheetApp.getActiveRange();
+  const sheet = selection.getSheet();
+  const top = selection.getRow();
+  const bottom = Math.min(selection.getLastRow(), Math.max(sheet.getLastRow(), top));
+  return sheet.getRange(top, selection.getColumn(), bottom - top + 1, width);
+}
+
 // ---- Pages --------------------------------------------------------------------------------
 
 function oxyMenuPages() {
   oxyAction_('Fetch pages', (ui) => {
-    const range = SpreadsheetApp.getActiveRange();
-    if (range.getNumColumns() !== 1) {
-      ui.alert(
-        'Fetch pages',
-        'Select one column of URLs. Each page goes into the cell to its right, as Markdown.',
-        ui.ButtonSet.OK,
-      );
-      return;
-    }
+    const range = oxySelectedRows_(1);
     const rows = range.getDisplayValues().map(([value]) => {
+      if (/^url$/i.test(value.trim())) return { skip: true }; // header
       try {
         const url = oxyUrl_(value);
         return url ? { url } : { skip: true };
@@ -150,7 +182,11 @@ function oxyMenuPages() {
     });
     const work = rows.filter((r) => r.url);
     if (!work.length) {
-      ui.alert('Fetch pages', 'No URLs in the selection.', ui.ButtonSet.OK);
+      ui.alert(
+        'Fetch pages',
+        'Select cells with URLs. Each page goes into the cell to its right, as Markdown.',
+        ui.ButtonSet.OK,
+      );
       return;
     }
     const countryAnswer = ui.prompt(
@@ -215,9 +251,7 @@ function oxyMenuRefresh() {
       return;
     }
     oxyCacheClear_();
-    cells.forEach(({ cell }) => cell.setValue(''));
-    SpreadsheetApp.flush();
-    cells.forEach(({ cell, formula }) => cell.setFormula(formula));
+    oxyReenter_(cells);
     SpreadsheetApp.getActive().toast(`Refreshing ${cells.length} formula(s).`);
   });
 }

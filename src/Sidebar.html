@@ -53,7 +53,7 @@
       $('save').onclick = () => {
         const key = $('key').value;
         $('key').value = '';
-        run('oxySaveKey', key, (state) => { show(state); status('Saved.'); });
+        run('oxySaveKey', key, (state) => { show(state); status('Saved. Formulas that failed without a key run again.'); });
       };
       $('test').onclick = () => { status('Testing…'); run('oxyTestKey', undefined, status); };
       $('remove').onclick = () => run('oxyRemoveKey', undefined, (state) => { show(state); status('Removed.'); });
