@@ -23,8 +23,8 @@ request is billed to that account.
    the view-only template.)
 2. In your copy, open **Oxylabs > Set API key**. Get a key in the
    [Oxylabs dashboard](https://dashboard.oxylabs.io).
-3. Google asks you to allow the script to run (see below). Then paste the key and choose **Save** (or
-   **Test**.
+3. Google asks you to allow the script to run (see below). Then paste the key and choose
+   **Save**, or **Test** to save it and check that it works.
 4. Try the formulas on the example tabs.
 
 ### Set it up yourself
