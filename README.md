@@ -23,7 +23,7 @@ request is billed to that account.
    the view-only template.)
 2. In your copy, open **Oxylabs > Set API key**. Get a key in the
    [Oxylabs dashboard](https://dashboard.oxylabs.io).
-3. Google asks you to allow the script to run (see below). Then paste the key, **Save**, and
+3. Google asks you to allow the script to run (see below). Then paste the key and choose **Save** (or
    **Test**.
 4. Try the formulas on the example tabs.
 
@@ -42,12 +42,14 @@ request is billed to that account.
 
 The first time the script runs, Google asks you to allow it:
 
-1. **"Authorization required"**: choose **Review permissions** and pick your account.
+1. **"Authorization required"**: choose **OK** (or **Review permissions**) and pick your
+   account.
 2. **"Google hasn't verified this app"**: the script is your own copy, not an app reviewed by
-   Google, so Google shows this warning. Choose **Advanced**, then **Go to … (unsafe)**. (In a
-   Google Workspace organization, people in the same organization as the copy's owner don't
-   see this step.)
-3. **"… wants access to your Google Account"**: every permission starts **unticked**. Tick
+   Google, so Google shows this warning. The "developer" it names is your own email address,
+   because the copy is yours. Choose **Advanced**, then
+   **Go to Oxylabs Web API for Google Sheets (unsafe)**. (People in the same Google Workspace
+   organization as the copy's owner don't see this step.)
+3. **"Oxylabs Web API for Google Sheets wants access to your Google Account"**: tick
    **Select all** (or each box), then **Continue**. With a box left unticked, the script can't
    work.
 

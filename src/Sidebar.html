@@ -55,7 +55,14 @@
         $('key').value = '';
         run('oxySaveKey', key, (state) => { show(state); status('Saved. Formulas that failed without a key run again.'); });
       };
-      $('test').onclick = () => { status('Testing…'); run('oxyTestKey', undefined, status); };
+      $('test').onclick = () => {
+        // Test a key that was typed but not saved yet: save it first.
+        const key = $('key').value;
+        const test = () => { status('Testing…'); run('oxyTestKey', undefined, status); };
+        if (!key.trim()) return test();
+        $('key').value = '';
+        run('oxySaveKey', key, (state) => { show(state); test(); });
+      };
       $('remove').onclick = () => run('oxyRemoveKey', undefined, (state) => { show(state); status('Removed.'); });
       run('oxyKeyState', undefined, show);
     </script>
