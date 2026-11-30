@@ -62,4 +62,7 @@ function setUpTemplateTabs() {
   ranks.getRange('F2:F').setNumberFormat('yyyy-mm-dd hh:mm');
 
   book.setActiveSheet(start);
+  // A new spreadsheet's empty default tab.
+  const blank = book.getSheetByName('Sheet1');
+  if (blank && blank.getLastRow() === 0 && blank.getLastColumn() === 0) book.deleteSheet(blank);
 }
