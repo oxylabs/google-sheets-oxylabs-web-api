@@ -30,7 +30,7 @@ request is billed to that account.
    The copy, and its script, belong to you. (The Oxylabs menu only appears in your copy, not in
    the view-only template.)
 2. In your copy, open **Oxylabs > Set API key**. Get a key in the
-   [Oxylabs dashboard](https://dashboard.oxylabs.io).
+   [Oxylabs dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=google-sheets-oxylabs-web-api&groupid=877).
 3. Google asks you to allow the script to run (see below). Then paste the key and choose
    **Save**, or **Test** to save it and check that it works.
 4. Try the formulas on the example tabs.
