@@ -6,8 +6,11 @@ class OxyError extends Error {}
 /** The API gave up on a synchronous scrape; the same request can be queued instead. */
 class OxyTimeout extends OxyError {}
 
-const OXY_NO_KEY =
-  'No Oxylabs API key yet. Open the Oxylabs menu > Set API key (it also asks Google for permission once).';
+// A function, not a constant: Apps Script runs the files in alphabetical order, so OXY_MENU
+// (Config.js) does not exist yet while this file loads.
+function oxyNoKey_() {
+  return `No Oxylabs API key yet. Open ${OXY_MENU} > Set API key (it also asks Google for permission once).`;
+}
 
 function oxyApiKey_() {
   return (PropertiesService.getUserProperties().getProperty(OXY_KEY_PROPERTY) || '').trim();
@@ -16,7 +19,7 @@ function oxyApiKey_() {
 /** UrlFetchApp request parameters; `url` is only used by fetchAll. */
 function oxyParams_(method, path, body, timeoutSeconds) {
   const key = oxyApiKey_();
-  if (!key) throw new OxyError(OXY_NO_KEY);
+  if (!key) throw new OxyError(oxyNoKey_());
   const params = {
     url: OXY_BASE_URL + path,
     method,
@@ -35,7 +38,7 @@ function oxyParams_(method, path, body, timeoutSeconds) {
 /** Turns what UrlFetchApp throws (never an HTTP status, those are muted) into an OxyError. */
 function oxyFetchError_(error) {
   const message = String((error && error.message) || error);
-  if (/permission/i.test(message)) return new OxyError(OXY_NO_KEY);
+  if (/permission/i.test(message)) return new OxyError(oxyNoKey_());
   if (/time ?out|timed out/i.test(message)) {
     return new OxyTimeout('Oxylabs did not answer in time.');
   }
@@ -72,7 +75,7 @@ function oxyProblem_(body) {
 /** The body of a successful response, or an OxyError a person can act on. */
 function oxyCheck_({ status, body }) {
   if (status === 401) {
-    throw new OxyError('Oxylabs rejected the API key (401). Check it in Oxylabs > Set API key.');
+    throw new OxyError(`Oxylabs rejected the API key (401). Check it in ${OXY_MENU} > Set API key.`);
   }
   if (status === 429) {
     throw new OxyError(

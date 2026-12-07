@@ -1,8 +1,9 @@
 // The Oxylabs menu, the API key sidebar and the menu actions.
 
 function onOpen() {
-  SpreadsheetApp.getUi()
-    .createMenu('Oxylabs')
+  const ui = SpreadsheetApp.getUi();
+  // An add-on may only add a submenu to Extensions; the template gets its own top-level menu.
+  (OXY_ADDON ? ui.createAddonMenu() : ui.createMenu('Oxylabs'))
     .addItem('Set API key', 'oxyMenuSetKey')
     .addSeparator()
     .addItem('Check Google ranks for selected rows', 'oxyMenuRanks')
@@ -30,7 +31,7 @@ function oxyMenuSetKey() {
 
 /** For the sidebar: whether a key is saved, without the key itself. */
 function oxyKeyState() {
-  return { hasKey: Boolean(oxyApiKey_()), version: OXY_VERSION };
+  return { hasKey: Boolean(oxyApiKey_()), version: OXY_VERSION, menu: OXY_MENU };
 }
 
 function oxySaveKey(key) {
@@ -148,6 +149,8 @@ function oxyMenuRanks() {
       }
     });
     range.offset(0, 3).setValues(output);
+    // Without a format a new sheet shows the date only.
+    range.offset(0, 5, output.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     SpreadsheetApp.getActive().toast(
       pending ? `${pending} still running. Run the action again to collect them.` : 'Done.',
     );

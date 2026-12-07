@@ -7,7 +7,9 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 
 const SRC = path.join(__dirname, '..', 'src');
-const FILES = ['Config.js', 'Api.js', 'Functions.js', 'Jobs.js', 'Menu.js', 'Template.js'];
+// Apps Script runs a project's files in alphabetical order (as clasp pushes them), so a file
+// must not use another file's constants while it loads. The add-on build leaves out Template.js.
+const FILES = ['Api.js', 'Config.js', 'Functions.js', 'Jobs.js', 'Menu.js', 'Template.js'];
 
 function store(initial = {}) {
   const data = { ...initial };
@@ -42,10 +44,11 @@ function response({ status = 200, body = {} }) {
 /**
  * `handler(request)` answers each request ({url, method, headers, body, params}) with
  * {status, body}, or throws to mimic UrlFetchApp throwing. For the live test, `fetchImpl`
- * replaces the fake network and `realTime` makes Utilities.sleep really wait. Returns the
- * script's globals through `get(name)`, plus the fakes.
+ * replaces the fake network and `realTime` makes Utilities.sleep really wait. `srcDir` loads
+ * another copy of the code (the add-on build), and `ui` stands in for SpreadsheetApp.getUi().
+ * Returns the script's globals through `get(name)`, plus the fakes.
  */
-function load({ handler, key = 'test-key', fetchImpl, realTime = false } = {}) {
+function load({ handler, key = 'test-key', fetchImpl, realTime = false, srcDir = SRC, ui } = {}) {
   const requests = [];
   const userProps = store(key ? { OXYLABS_WEB_API_KEY: key } : {});
   const docProps = store();
@@ -86,6 +89,7 @@ function load({ handler, key = 'test-key', fetchImpl, realTime = false } = {}) {
       getDocumentProperties: () => docProps,
     },
     CacheService: { getScriptCache: () => scriptCache },
+    SpreadsheetApp: { getUi: () => ui },
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' },
       Charset: { UTF_8: 'utf8' },
@@ -98,7 +102,9 @@ function load({ handler, key = 'test-key', fetchImpl, realTime = false } = {}) {
     },
   };
   vm.createContext(context);
-  const source = FILES.map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n;\n');
+  const source = FILES.filter((f) => fs.existsSync(path.join(srcDir, f)))
+    .map((f) => fs.readFileSync(path.join(srcDir, f), 'utf8'))
+    .join('\n;\n');
   const get = vm.runInContext(`${source}\n;(name) => eval(name)`, context, { filename: 'src.js' });
   return { get, requests, userProps, docProps, scriptCache, response };
 }

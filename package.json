@@ -9,7 +9,9 @@
     "check": "node scripts/check.js",
     "test": "node --test test/*.test.js",
     "live": "node scripts/live-test.js",
-    "push": "clasp push"
+    "push": "clasp push",
+    "build:addon": "node scripts/build-addon.js",
+    "push:addon": "node scripts/build-addon.js && clasp --project build/addon push --force"
   },
   "engines": {
     "node": ">=20"
