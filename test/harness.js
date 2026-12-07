@@ -7,8 +7,9 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 
 const SRC = path.join(__dirname, '..', 'src');
-// In load order; the add-on build leaves out Template.js.
-const FILES = ['Config.js', 'Api.js', 'Functions.js', 'Jobs.js', 'Menu.js', 'Template.js'];
+// Apps Script runs a project's files in alphabetical order (as clasp pushes them), so a file
+// must not use another file's constants while it loads. The add-on build leaves out Template.js.
+const FILES = ['Api.js', 'Config.js', 'Functions.js', 'Jobs.js', 'Menu.js', 'Template.js'];
 
 function store(initial = {}) {
   const data = { ...initial };
