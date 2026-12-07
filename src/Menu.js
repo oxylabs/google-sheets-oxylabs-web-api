@@ -149,6 +149,8 @@ function oxyMenuRanks() {
       }
     });
     range.offset(0, 3).setValues(output);
+    // Without a format a new sheet shows the date only.
+    range.offset(0, 5, output.length, 1).setNumberFormat('yyyy-mm-dd hh:mm');
     SpreadsheetApp.getActive().toast(
       pending ? `${pending} still running. Run the action again to collect them.` : 'Done.',
     );
