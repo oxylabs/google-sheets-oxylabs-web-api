@@ -59,7 +59,7 @@ function OXY_PAGE(url, country) {
     } catch (e) {
       if (e instanceof OxyTimeout) {
         throw new OxyError(
-          `${e.message} Select the URL and use Oxylabs > Fetch pages, which can wait longer.`,
+          `${e.message} Select the URL and use ${OXY_MENU} > Fetch pages, which can wait longer.`,
         );
       }
       throw e;
@@ -67,7 +67,7 @@ function OXY_PAGE(url, country) {
     if (page.siteStatus >= 400) throw new OxyError(`The site answered HTTP ${page.siteStatus}.`);
     if (!page.markdown.trim()) {
       throw new OxyError(
-        'The page came back empty. If it needs JavaScript, use Oxylabs > Fetch pages with JavaScript on.',
+        `The page came back empty. If it needs JavaScript, use ${OXY_MENU} > Fetch pages with JavaScript on.`,
       );
     }
     return oxyFitCell_(page.markdown);

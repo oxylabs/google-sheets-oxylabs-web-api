@@ -6,8 +6,7 @@ class OxyError extends Error {}
 /** The API gave up on a synchronous scrape; the same request can be queued instead. */
 class OxyTimeout extends OxyError {}
 
-const OXY_NO_KEY =
-  'No Oxylabs API key yet. Open the Oxylabs menu > Set API key (it also asks Google for permission once).';
+const OXY_NO_KEY = `No Oxylabs API key yet. Open ${OXY_MENU} > Set API key (it also asks Google for permission once).`;
 
 function oxyApiKey_() {
   return (PropertiesService.getUserProperties().getProperty(OXY_KEY_PROPERTY) || '').trim();
@@ -72,7 +71,7 @@ function oxyProblem_(body) {
 /** The body of a successful response, or an OxyError a person can act on. */
 function oxyCheck_({ status, body }) {
   if (status === 401) {
-    throw new OxyError('Oxylabs rejected the API key (401). Check it in Oxylabs > Set API key.');
+    throw new OxyError(`Oxylabs rejected the API key (401). Check it in ${OXY_MENU} > Set API key.`);
   }
   if (status === 429) {
     throw new OxyError(

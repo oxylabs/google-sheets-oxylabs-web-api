@@ -150,6 +150,11 @@ clasp push
 ```
 
 Turn on the Apps Script API at <https://script.google.com/home/usersettings> before using clasp.
+
+The same code also builds a Google Workspace Marketplace add-on (in preparation):
+`npm run build:addon` writes it to `build/addon/src` with `OXY_ADDON` on, which moves the menu
+under **Extensions** and leaves out the template's example tabs. `npm run push:addon` pushes it to
+the script in `build/addon/.clasp.json`, a separate script from the template's.
 The tests load the Apps Script files into Node with fake Google services (`test/harness.js`).
 To build the example tabs in a fresh spreadsheet, run `setUpTemplateTabs` from the Apps Script
 editor.

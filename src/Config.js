@@ -1,8 +1,13 @@
 // Shared settings. Every file in src/ shares one global scope in Apps Script.
 
 const OXY_VERSION = '0.1.0';
+// The copyable template (false) or the Marketplace add-on (true): scripts/build-addon.js sets it.
+const OXY_ADDON = false;
+// An add-on's menu sits under Extensions, named after its Marketplace listing.
+const OXY_ADDON_NAME = 'Oxylabs Web API';
+const OXY_MENU = OXY_ADDON ? `Extensions > ${OXY_ADDON_NAME}` : 'Oxylabs';
 const OXY_BASE_URL = 'https://webapi.oxylabs.io';
-const OXY_SDK_HEADER = `oxylabs-web-api-google-sheets/${OXY_VERSION} (apps-script)`;
+const OXY_SDK_HEADER = `oxylabs-web-api-google-sheets/${OXY_VERSION} (apps-script${OXY_ADDON ? '; add-on' : ''})`;
 const OXY_KEY_PROPERTY = 'OXYLABS_WEB_API_KEY';
 const OXY_DOCS_URL = 'https://github.com/oxylabs/google-sheets-oxylabs-web-api#readme';
 

@@ -32,12 +32,13 @@
     <p class="muted">
       Anyone you share this spreadsheet with <b>as an editor</b> can make the formulas run, and
       they run with the key of the spreadsheet's owner. Share as a viewer, or freeze results
-      (Oxylabs &gt; Freeze selected results as values) before sharing.
+      (<span class="menu">Oxylabs</span> &gt; Freeze selected results as values) before sharing.
     </p>
 
     <script>
       const $ = (id) => document.getElementById(id);
       function show(state) {
+        document.querySelectorAll('.menu').forEach((el) => (el.textContent = state.menu));
         $('state').textContent = state.hasKey
           ? 'A key is saved. Enter a new one to replace it.'
           : 'No key saved yet.';
