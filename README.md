@@ -37,7 +37,7 @@ so web scraping happens in your sheet: custom functions such as `OXY_SEARCH` and
 A Google Sheets web scraper collects publicly available web data and writes it into your spreadsheet,
 so you don't copy it by hand. Google Sheets can already pull simple pages with `IMPORTXML` and
 `IMPORTHTML`, but those functions have no proxies, no JavaScript rendering and no country targeting,
-so search engines and bot-protected sites return empty cells.
+so search engines and complex sites come back empty or incomplete.
 
 This integration replaces them with two things:
 
@@ -50,7 +50,7 @@ This integration replaces them with two things:
 | **Oxylabs > Fetch pages** on a column of URLs | Each page's text next to it, with an option to run the page's JavaScript first |
 
 The Web API fetches pages and search results for you from the country you choose, handling
-proxies, retries and blocking along the way. You need an Oxylabs account and API key; every
+proxies and retries along the way. You need an Oxylabs account and API key; every
 request is billed to that account.
 
 ## Get started
@@ -180,12 +180,12 @@ Everything below runs in a spreadsheet, with no scraper to host and no code to m
 
 ## Why choose Oxylabs?
 
-- **No infrastructure:** proxy rotation, retries and blocking are handled by the Web API, so
+- **No infrastructure:** proxy rotation and retries are handled by the Web API, so
   nothing runs on your machine except Google Sheets.
 - **Any country:** get localized search results and pages with proxies in 195 countries.
 - **Built-in proxy management:** a 177M+ rotating proxy pool, so you don't manage IPs yourself.
-- **Access handled for you:** CAPTCHA handling, JavaScript rendering and AI-driven fingerprinting
-  are included.
+- **Improves web access reliability:** CAPTCHA handling, JavaScript rendering and browser
+  parameter configuration included.
 - **Pay for results, not attempts:** you are charged for successfully delivered results — see
   [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=google-sheets-oxylabs-web-api&groupid=877).
 - **Agent-ready:** the same API powers Oxylabs' MCP server and AI framework integrations, so a
@@ -210,7 +210,7 @@ No. It is an Apps Script bound to your own copy of a spreadsheet, which is why G
 ### Why don't `IMPORTXML` and `IMPORTHTML` work on Google search results?
 
 They send a plain request from Google's servers with no proxy, no browser rendering and no
-country targeting, so search engines and bot-protected sites return nothing or an error. The Web
+country targeting, so search engines and complex sites come back empty or incomplete. The Web
 API makes the request through a residential proxy pool and returns parsed results instead.
 
 ### Can I scrape Google search results for a specific country?
